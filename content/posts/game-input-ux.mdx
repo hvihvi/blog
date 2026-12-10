@@ -1,0 +1,66 @@
+---
+title: Game input UX
+date: 2026/12/10
+description: notes for human friendly game inputs
+tag: gamedev, ux
+author: You
+---
+
+# Game input UX
+
+## Timings
+
+Controllers can be keyboard, pad, hitbox, arcade stick... each have advantages and disadvantages, so building the game around the worst controller's ability makes it more fair. Numbers here target average players with average execution abilities (not begginer, but not heavily trained/focused).
+
+### Reaction time
+
+Goal here is for reaction to seem fair. If a startup or a keyframe telegraph is not distinguishable from others, reaction time starts later.
+
+Very fast (single input, alert, expecting a detectable event): 12f (200ms)
+Average: 250ms, 15~16f
+Choice reaction: 18-24f (ex: for an overhead)
+
+source: https://humanbenchmark.com/tests/reactiontime
+
+
+### Direction switch, button+direction
+
+Arcade sticks are less precise for this, generally 2f of imprecision when trying to do dir+button. Around 2~4f for a direction switch (from memory, to double check).
+
+### Double tap, mashing
+
+Pad is the worst controller, used as ref, single thumb.
+Double tap: 5-9f
+mashing: 7-12f
+Music/metronome reference: 180bpm=20f, with 180bpm doubles = 10f
+
+### Button tap-release
+
+Pad+thumb is the worst, used as ref.
+Pad Button tap: 3~6f, 50-100ms (between press and release)
+For reference, SSBU small hop is 3f, considered hard on average.
+
+
+## Forgiveness
+
+source: https://www.maddymakesgames.com/articles/celeste_and_forgiveness/index.html
+
+(TODO: double check values from memory)
+
+### Coyote time, ledge correction
+
+Coyote time -> start a timer when we leave the ground during which we can still do a ground jump. Possible to reposition Y for precision platformers
+
+Celeste has 6F
+
+### Buffers
+
+Ex: jump buffering, post move buffers... Press during an action that don't allow are stored for X frames and accepted when we're allowed to.
+Silksong requires holding the button, gives a more intentional feel.
+5f celeste rejump, 7f attack back to back in motw, 9f ssbu, 12f silksong double jump(feels very permissive)...
+
+### Momentum Emphasis (half grav peak, slowdown restore)
+
+An easy way to give reaction and movement control in platformers is to halve (or reduce) the gravity at the peak of the jump,abs(ySpeed)<threshold, this creates a Y momentum "pause", and allows horizontal movements. Used in HK and celeste.
+
+Slowdown>restore speed can be used to "pause" and add emphasis, store entering speed, tween speed towards 0, restore speed.

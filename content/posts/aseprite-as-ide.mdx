@@ -9,11 +9,17 @@ author: You
 # Aseprite as a game engine interface
 
 The goal was to build a pixel art fighting game with rollback netcode.
+
 Lots of hand drawn animations, hitbox placements... Especially for a fighting games where each attack frame require manual edits. 
+
 Rollback requires determinisms and the physics and collision (AABB) part of the game are minimalist so using an existing engine felt overkill for this part.
+
 The target is a quick iteration loop between Aseprite edits and the game, and code written with a light neovim config, since Aseprite and neovim are 2 editors I enjoy working with.
+
 The idea was to explore a custom engine with FNA (but most engine with low level enough primitives should work just fine). C# LSPs work fine in neovim. Picking Lua might have been a first class citizen here, with less OOP boilerplate (and livereload?).
+
 The focus is on building the game, not the engine, so there's a LLM/human responsibility split where LLMs assist with the tooling work and engine, human handles gameplay code & art.
+
 In this case, I'm ok with "dirty" or "hacky" engine/tooling code, or that I might not fully understand, as long as it doesn't impact the actual game and improves DX.
 
 
