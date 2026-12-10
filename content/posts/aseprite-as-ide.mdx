@@ -43,6 +43,8 @@ Hiding a layer in aseprite hides in the game.
 
 Uses layer name conventions: "collision" layer, "hitbox" layer -> we draw rectangle boxes there in aseprite.
 A RectMesher parses each pixel from topright to bottomleft, when a solid one is found, extend right then down, claim area as rectangle and keep scanning remaining pixelse.
+We can also use an aseprite layer for frame-by-frame boolean logic, like "can_jump_cancel" to pick which frames can be jump-cancelled, for example by filling a frame with the bucket(G) or leaving it empty (that way we don't need any loops to parse it). This is more convenient to edit than coding "from frame 4 to 6" if we're looking for a by-frame level of control.
+
 
 ## Animations
 
