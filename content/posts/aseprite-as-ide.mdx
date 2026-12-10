@@ -1,0 +1,59 @@
+---
+title: Aseprite as a game engine interface
+date: 2026/12/06
+description: Building a custom game engine around aseprite
+tag: gamedev, aseprite, fna, c#, developer experience
+author: You
+---
+
+# Aseprite as a game engine interface
+
+The goal was to build a pixel art fighting game with rollback netcode.
+Lots of hand drawn animations, hitbox placements... Especially for a fighting games where each attack frame require manual edits. 
+Rollback requires determinisms and the physics and collision (AABB) part of the game are minimalist so using an existing engine felt overkill for this part.
+The target is a quick iteration loop between Aseprite edits and the game, and code written with a light neovim config, since Aseprite and neovim are 2 editors I enjoy working with.
+The idea was to explore a custom engine with FNA (but most engine with low level enough primitives should work just fine). C# LSPs work fine in neovim. Picking Lua might have been a first class citizen here, with less OOP boilerplate (and livereload?).
+The focus is on building the game, not the engine, so there's a LLM/human responsibility split where LLMs assist with the tooling work and engine, human handles gameplay code & art.
+In this case, I'm ok with "dirty" or "hacky" engine/tooling code, or that I might not fully understand, as long as it doesn't impact the actual game and improves DX.
+
+
+## Reading from Aseprite
+
+The engine reads from aseprite files with a parser and render the rgba pixels, no png generation. Inspired by the Murder Engine.
+
+## Livereload
+
+Switching focus to the game reloads changed assets while keeping the currently running game state.
+On focus, the game checks last modified files, if changed it reloads them. Or every 500ms if running the game with a debug flag.
+
+## Stages
+
+A stage is a single Aseprite file (ex: stage1.aseprite).
+By default we render every layer.
+Parallax uses a layer name convention, we parse *_100, ground_100 for example moves the layer at 100% speed.
+Hiding a layer in aseprite hides in the game.
+
+## Collision, hitboxes...
+
+Uses layer name conventions: "collision" layer, "hitbox" layer -> we draw rectangle boxes there in aseprite.
+A RectMesher parses each pixel from topright to bottomleft, when a solid one is found, extend right then down, claim area as rectangle and keep scanning remaining pixelse.
+
+## Animations
+
+Aseprite tags for animations. For example on_p1_select tag can play an UI animation when we select the player1 character.
+A player.aseprite file can have "run" "crouch" "idle" "jump" tag animations, and we map that in the player controller.
+We read frame properties' duration (P shortcut) in aseprite and snap it to the closest subdivision at 60 fps (ex: 1ms would be snapped to 1frame duration). 16ms for 1f duration, 33ms for 2f duration, 66ms for 4f duration...
+A character aseprite has multiple layers like hitbox, collision, hurtbox, where we can easily copy paste to the hitbox to the next frame to extend active frames for example, or remove the hurtbox for invincible frames.
+
+## Positionning
+
+A convention again, a layer named "origin" with a single drawn pixel on frame1 is used as the origin. For example the player's sprite is attached via this pixel to the player's position.
+
+## UI and i18n
+
+json files for i18n, ex: en.json with keys like lobby.title.
+In aseprite we use slices (shift+C) to draw rectangles -> the slice name matches the i18n key, the engine then injects the text there.
+Basic text features like "justify=center" is implemented in the data field of the slice.
+This can make centering a bit painful as aseprite is not the right tool for this, everything is absolute positionned. Also basic web/engine features like select, inputs, CTAs, centering text etc need custom implementations.
+We can use a "component" approach, for example popup.aseprite is a popup component drawn on the 320x180 size the game uses. Or we can use "origin" for positioning.
+
